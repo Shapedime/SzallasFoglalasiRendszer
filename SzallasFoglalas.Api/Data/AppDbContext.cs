@@ -11,6 +11,9 @@ namespace SzallasFoglalas.Api.Data
 
         public DbSet<RoomType> RoomTypes { get; set; }
         public DbSet<Room> Rooms { get; set; }
+        public DbSet<Guest> Guests { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
+        public DbSet<Review> Reviews { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,6 +36,47 @@ namespace SzallasFoglalas.Api.Data
                     .WithMany(t => t.Rooms)
                     .HasForeignKey(r => r.RoomTypeId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Guest>(entity =>
+            {
+                entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
+                entity.Property(g => g.Email).IsRequired().HasMaxLength(100);
+                entity.HasIndex(g => g.Email).IsUnique();
+                entity.Property(g => g.Phone).IsRequired().HasMaxLength(30);
+            });
+
+            modelBuilder.Entity<Booking>(entity =>
+            {
+                entity.Property(b => b.Status).HasConversion<string>().HasMaxLength(20);
+                entity.HasOne(b => b.Guest)
+                    .WithMany(g => g.Bookings)
+                    .HasForeignKey(b => b.GuestId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(b => b.Room)
+                    .WithMany()
+                    .HasForeignKey(b => b.RoomId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Booking_Dates", "CheckOut > CheckIn");
+                    t.HasCheckConstraint("CK_Booking_GuestCount", "GuestCount >= 1");
+                    t.HasCheckConstraint("CK_Booking_TotalPrice", "TotalPrice >= 0");
+                });
+            });
+
+            modelBuilder.Entity<Review>(entity =>
+            {
+                entity.Property(r => r.Comment).HasMaxLength(1000);
+                entity.HasOne(r => r.Booking)
+                    .WithOne(b => b.Review)
+                    .HasForeignKey<Review>(r => r.BookingId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(r => r.BookingId).IsUnique();
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Review_Rating", "Rating BETWEEN 1 AND 5");
+                });
             });
         }
     }
