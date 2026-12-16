@@ -9,5 +9,6 @@ namespace SzallasFoglalas.Api.Models
         public bool IsActive { get; set; } = true;
 
         public RoomType? RoomType { get; set; }
+        public List<Booking> Bookings { get; set; } = new List<Booking>();
     }
 }

@@ -10,6 +10,7 @@ namespace SzallasFoglalas.Api.Models
         public int GuestCount { get; set; }
         public int TotalPrice { get; set; }
         public BookingStatus Status { get; set; } = BookingStatus.Pending;
+        public DateTime CreatedAt { get; set; }
 
         public Guest? Guest { get; set; }
         public Room? Room { get; set; }

@@ -43,7 +43,7 @@ namespace SzallasFoglalas.Api.Data
                 entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
                 entity.Property(g => g.Email).IsRequired().HasMaxLength(100);
                 entity.HasIndex(g => g.Email).IsUnique();
-                entity.Property(g => g.Phone).IsRequired().HasMaxLength(30);
+                entity.Property(g => g.Phone).HasMaxLength(30);
             });
 
             modelBuilder.Entity<Booking>(entity =>
@@ -54,7 +54,7 @@ namespace SzallasFoglalas.Api.Data
                     .HasForeignKey(b => b.GuestId)
                     .OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(b => b.Room)
-                    .WithMany()
+                    .WithMany(r => r.Bookings)
                     .HasForeignKey(b => b.RoomId)
                     .OnDelete(DeleteBehavior.Restrict);
                 entity.ToTable(t =>

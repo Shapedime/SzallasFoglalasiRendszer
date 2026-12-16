@@ -4,7 +4,8 @@ namespace SzallasFoglalas.Api.Models
     {
         Pending,
         Confirmed,
-        Cancelled,
-        Completed
+        CheckedIn,
+        CheckedOut,
+        Cancelled
     }
 }
