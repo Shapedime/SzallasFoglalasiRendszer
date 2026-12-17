@@ -17,7 +17,7 @@ namespace SzallasFoglalas.Api.Services
 
         public async Task<PagedResult<RoomDto>> GetAll(int? roomTypeId, bool? isActive, string? sortBy, bool desc, int page, int pageSize)
         {
-            CheckPaging(page, pageSize);
+            Paging.Check(page, pageSize);
 
             var query = _context.Rooms.AsQueryable();
 
@@ -204,18 +204,6 @@ namespace SzallasFoglalas.Api.Services
             if (taken)
             {
                 throw new ConflictException($"Már van {number} számú szoba.");
-            }
-        }
-
-        private static void CheckPaging(int page, int pageSize)
-        {
-            if (page < 1)
-            {
-                throw new BusinessRuleException("Az oldalszám legalább 1 legyen.");
-            }
-            if (pageSize < 1 || pageSize > 50)
-            {
-                throw new BusinessRuleException("Az oldalméret 1 és 50 között lehet.");
             }
         }
     }

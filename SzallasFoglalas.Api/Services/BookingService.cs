@@ -137,6 +137,27 @@ namespace SzallasFoglalas.Api.Services
                 throw new BusinessRuleException($"Nincs {dto.RoomId} azonosítójú szoba.");
             }
 
+            if (!room.IsActive)
+            {
+                throw new BusinessRuleException($"A {room.Number} számú szoba jelenleg nem foglalható.");
+            }
+
+            if (dto.GuestCount > room.RoomType!.Capacity)
+            {
+                throw new BusinessRuleException($"A {room.Number} számú szobában legfeljebb {room.RoomType.Capacity} fő szállhat meg.");
+            }
+
+            // A lemondott foglalás nem foglalja a szobát. Új foglalásnál a booking.Id 0, így nem zár ki semmit.
+            bool overlaps = await _context.Bookings.AnyAsync(b => b.Id != booking.Id
+                && b.RoomId == dto.RoomId
+                && b.Status != BookingStatus.Cancelled
+                && b.CheckIn < checkOut
+                && b.CheckOut > checkIn);
+            if (overlaps)
+            {
+                throw new ConflictException($"A {room.Number} számú szoba erre az időszakra már foglalt.");
+            }
+
             booking.GuestId = dto.GuestId;
             booking.RoomId = dto.RoomId;
             booking.CheckIn = checkIn;
