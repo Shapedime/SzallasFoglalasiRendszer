@@ -15,4 +15,13 @@ Korábban kezdeném, és egyenletesebben haladnék. A végén az idő miatt a ki
 
 ## Keve
 
-*(Keve írja.)*
+Az én részem a `Guest`, `Booking` és `Review` modell, a kezdeti adatok, az adatmodell-ábra, a vendégek és a foglalások végpontjai, az árszámítás, a foglalások szűrése és lapozása, a bevétel és a legtöbbet foglaló vendégek kimutatás, az állapotváltások, a lemondás, az értékelések végpontjai, a README egy része és a `.http` fájl egy része volt. A munkához AI-segítséget is használtam.
+
+**Mi sikerült?**
+Szerintem jól sikerült, hogy a foglalás állapota csak sorrendben változhat (függő, megerősített, bejelentkezett, kijelentkezett), és a lezárt foglalást nem lehet sem módosítani, sem lemondani. Az árat és az állapotot nem a kliens adja meg, hanem a szerver, így ezeket nem lehet elrontani egy rossz kéréssel. A törlésnél az a szabály, hogy amihez más adat tartozik, azt nem lehet törölni, ezért a régi foglalások nem tűnnek el a kimutatásokból. A `.http` fájlban a sikeres és a hibás esetek is benne vannak, és friss adatbázison sorban lefuttatva a várt státuszkódokat adják.
+
+**Mi okozott nehézséget?**
+Az első modellekből hiányzott néhány kötelező mező (a vendég regisztrációjának és a foglalás rögzítésének ideje), és az állapotok között sem volt külön bejelentkezett és kijelentkezett, ezeket a migráció előtt pótolni kellett. A bevételt először a memóriában összesítette a program, pedig a feladat szerint ezt az adatbázisnak kell elvégeznie, ezért át kellett írni.
+
+**Mit csinálnék másképp?**
+A munka elején pontosan végigvenném a feladatleírást, és a mezőket ahhoz igazítanám. A vendégek, a foglalások és az értékelések listája csak lapozható, rendezni nem lehet, ezt pótolnám. A törlést szigorítanám, hogy csak függő vagy lemondott foglalást lehessen törölni. A bejelentkezést pedig csak az érkezés napjától engedném.
