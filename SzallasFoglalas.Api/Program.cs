@@ -14,6 +14,7 @@ builder.Services.AddScoped<RoomService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<GuestService>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<ReviewService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
