@@ -6,6 +6,7 @@ Készítette: Karesz és Keve.
 
 - Adatmodell-ábra: [ADATMODELL.md](ADATMODELL.md)
 - Munkamegosztás: [FELOSZTAS.md](FELOSZTAS.md)
+- Önértékelés: [ONERTEKELES.md](ONERTEKELES.md)
 
 ## Indítás
 
@@ -158,3 +159,17 @@ Amihez más adat tartozik, azt nem lehet törölni, a válasz 409.
 Értékelést törölni nem lehet, nincs hozzá végpont.
 
 **Indoklás:** a régi foglalásoknak és a kimutatásoknak (bevétel, foglaltság, átlagos értékelés, legtöbbet foglaló vendégek) meg kell maradniuk. Ha egy szülő törlésével a hozzá tartozó adatok is törlődnének, a múltbeli számok megváltoznának. Ezért az adatbázisban a kapcsolatok is `Restrict` törlésűek. Az értékelés nélküli foglalás törölhető (pl. tévesen rögzített foglalás); a rendes visszamondásra a lemondás való, ami megőrzi a foglalást.
+
+## Felhasznált források
+
+- Microsoft Learn: ASP.NET Core Web API vezérlőkkel – https://learn.microsoft.com/aspnet/core/web-api/
+- Microsoft Learn: Entity Framework Core (Code First, migrációk, kapcsolatok, indexek, CHECK megszorítások) – https://learn.microsoft.com/ef/core/
+- Microsoft Learn: az EF Core SQLite szolgáltató és korlátai – https://learn.microsoft.com/ef/core/providers/sqlite/limitations
+- Microsoft Learn: köztes réteg (middleware) írása – https://learn.microsoft.com/aspnet/core/fundamentals/middleware/write
+- Microsoft Learn: modellellenőrzés (DataAnnotations) – https://learn.microsoft.com/aspnet/core/mvc/models/validation
+- Microsoft Learn: .http fájlok – https://learn.microsoft.com/aspnet/core/test/http-files
+- Microsoft Learn: tesztelés SQLite memóriabeli adatbázissal – https://learn.microsoft.com/ef/core/testing/testing-without-the-database
+- xUnit dokumentáció – https://xunit.net/
+- Mermaid ER-diagram (adatmodell-ábra) – https://mermaid.js.org/syntax/entityRelationshipDiagram.html
+
+A fejlesztés során némi AI-segítséget is igénybe vettünk.
