@@ -1,0 +1,178 @@
+using Microsoft.EntityFrameworkCore;
+using SzallasFoglalas.Api.Data;
+using SzallasFoglalas.Api.Dtos;
+using SzallasFoglalas.Api.Exceptions;
+using SzallasFoglalas.Api.Models;
+
+namespace SzallasFoglalas.Api.Services
+{
+    public class BookingService
+    {
+        private readonly AppDbContext _context;
+
+        public BookingService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<PagedResult<BookingDto>> GetAll(DateOnly? from, DateOnly? to, BookingStatus? status,
+            int? guestId, int page, int pageSize)
+        {
+            Paging.Check(page, pageSize);
+
+            if (from != null && to != null && to <= from)
+            {
+                throw new BusinessRuleException("Az időszak végének később kell lennie, mint a kezdetének.");
+            }
+
+            var query = _context.Bookings.AsQueryable();
+
+            // Az időszakba az a foglalás tartozik, amelyik legalább egy éjszakával belelóg.
+            if (from != null)
+            {
+                query = query.Where(b => b.CheckOut > from);
+            }
+            if (to != null)
+            {
+                query = query.Where(b => b.CheckIn < to);
+            }
+            if (status != null)
+            {
+                query = query.Where(b => b.Status == status);
+            }
+            if (guestId != null)
+            {
+                query = query.Where(b => b.GuestId == guestId);
+            }
+
+            int totalCount = await query.CountAsync();
+
+            var items = await ToDto(query
+                    .OrderBy(b => b.CheckIn)
+                    .ThenBy(b => b.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize))
+                .ToListAsync();
+
+            return new PagedResult<BookingDto>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
+        public async Task<BookingDto> GetById(int id)
+        {
+            var booking = await ToDto(_context.Bookings.Where(b => b.Id == id)).FirstOrDefaultAsync();
+            if (booking == null)
+            {
+                throw new NotFoundException($"Nincs {id} azonosítójú foglalás.");
+            }
+            return booking;
+        }
+
+        public async Task<BookingDto> Create(BookingSaveDto dto)
+        {
+            var booking = new Booking
+            {
+                Status = BookingStatus.Pending,
+                CreatedAt = DateTime.Now
+            };
+
+            await Fill(booking, dto);
+
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+            return await GetById(booking.Id);
+        }
+
+        public async Task<BookingDto> Update(int id, BookingSaveDto dto)
+        {
+            var booking = await FindBooking(id);
+
+            await Fill(booking, dto);
+
+            await _context.SaveChangesAsync();
+            return await GetById(id);
+        }
+
+        public async Task Delete(int id)
+        {
+            var booking = await FindBooking(id);
+
+            bool hasReview = await _context.Reviews.AnyAsync(r => r.BookingId == id);
+            if (hasReview)
+            {
+                throw new ConflictException("A foglalás nem törölhető, mert tartozik hozzá értékelés.");
+            }
+
+            _context.Bookings.Remove(booking);
+            await _context.SaveChangesAsync();
+        }
+
+        // Ellenőrzi az adatokat, beírja a foglalásba és kiszámolja az árat.
+        private async Task Fill(Booking booking, BookingSaveDto dto)
+        {
+            DateOnly checkIn = dto.CheckIn!.Value;
+            DateOnly checkOut = dto.CheckOut!.Value;
+
+            if (checkOut <= checkIn)
+            {
+                throw new BusinessRuleException("A távozás napjának később kell lennie, mint az érkezés napja.");
+            }
+
+            bool guestExists = await _context.Guests.AnyAsync(g => g.Id == dto.GuestId);
+            if (!guestExists)
+            {
+                throw new BusinessRuleException($"Nincs {dto.GuestId} azonosítójú vendég.");
+            }
+
+            var room = await _context.Rooms
+                .Include(r => r.RoomType)
+                .FirstOrDefaultAsync(r => r.Id == dto.RoomId);
+            if (room == null)
+            {
+                throw new BusinessRuleException($"Nincs {dto.RoomId} azonosítójú szoba.");
+            }
+
+            booking.GuestId = dto.GuestId;
+            booking.RoomId = dto.RoomId;
+            booking.CheckIn = checkIn;
+            booking.CheckOut = checkOut;
+            booking.GuestCount = dto.GuestCount;
+
+            int nights = checkOut.DayNumber - checkIn.DayNumber;
+            booking.TotalPrice = nights * room.RoomType!.PricePerNight;
+        }
+
+        private async Task<Booking> FindBooking(int id)
+        {
+            var booking = await _context.Bookings.FindAsync(id);
+            if (booking == null)
+            {
+                throw new NotFoundException($"Nincs {id} azonosítójú foglalás.");
+            }
+            return booking;
+        }
+
+        private static IQueryable<BookingDto> ToDto(IQueryable<Booking> query)
+        {
+            return query.Select(b => new BookingDto
+            {
+                Id = b.Id,
+                GuestId = b.GuestId,
+                GuestName = b.Guest!.Name,
+                RoomId = b.RoomId,
+                RoomNumber = b.Room!.Number,
+                CheckIn = b.CheckIn,
+                CheckOut = b.CheckOut,
+                GuestCount = b.GuestCount,
+                TotalPrice = b.TotalPrice,
+                Status = b.Status,
+                CreatedAt = b.CreatedAt
+            });
+        }
+    }
+}

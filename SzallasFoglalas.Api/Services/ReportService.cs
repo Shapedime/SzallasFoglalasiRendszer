@@ -66,5 +66,65 @@ namespace SzallasFoglalas.Api.Services
                 .ThenBy(x => x.RoomNumber)
                 .ToListAsync();
         }
+
+        // A lemondott foglalás nem számít bevételnek. Az érkezés napja dönti el az időszakot.
+        public async Task<RevenueDto> GetRevenue(DateOnly from, DateOnly to)
+        {
+            if (to <= from)
+            {
+                throw new BusinessRuleException("Az időszak végének később kell lennie, mint a kezdetének.");
+            }
+
+            var bookings = await _context.Bookings
+                .Where(b => b.Status != BookingStatus.Cancelled && b.CheckIn >= from && b.CheckIn < to)
+                .Select(b => new { b.CheckIn, b.TotalPrice })
+                .ToListAsync();
+
+            return new RevenueDto
+            {
+                From = from,
+                To = to,
+                BookingCount = bookings.Count,
+                TotalRevenue = bookings.Sum(b => b.TotalPrice),
+                Months = bookings
+                    .GroupBy(b => new { b.CheckIn.Year, b.CheckIn.Month })
+                    .OrderBy(g => g.Key.Year)
+                    .ThenBy(g => g.Key.Month)
+                    .Select(g => new MonthlyRevenueDto
+                    {
+                        Year = g.Key.Year,
+                        Month = g.Key.Month,
+                        BookingCount = g.Count(),
+                        Revenue = g.Sum(b => b.TotalPrice)
+                    })
+                    .ToList()
+            };
+        }
+
+        public async Task<List<TopGuestDto>> GetTopGuests(int limit)
+        {
+            if (limit < 1 || limit > 50)
+            {
+                throw new BusinessRuleException("A limit 1 és 50 között lehet.");
+            }
+
+            return await _context.Guests
+                .Select(g => new TopGuestDto
+                {
+                    GuestId = g.Id,
+                    Name = g.Name,
+                    Email = g.Email,
+                    BookingCount = g.Bookings.Count(b => b.Status != BookingStatus.Cancelled),
+                    TotalSpent = g.Bookings
+                        .Where(b => b.Status != BookingStatus.Cancelled)
+                        .Sum(b => b.TotalPrice)
+                })
+                .Where(x => x.BookingCount > 0)
+                .OrderByDescending(x => x.BookingCount)
+                .ThenByDescending(x => x.TotalSpent)
+                .ThenBy(x => x.Name)
+                .Take(limit)
+                .ToListAsync();
+        }
     }
 }

@@ -26,5 +26,17 @@ namespace SzallasFoglalas.Api.Controllers
         {
             return Ok(await _reportService.GetAverageRatingByRoom());
         }
+
+        [HttpGet("revenue")]
+        public async Task<ActionResult<RevenueDto>> GetRevenue(DateOnly from, DateOnly to)
+        {
+            return Ok(await _reportService.GetRevenue(from, to));
+        }
+
+        [HttpGet("top-guests")]
+        public async Task<ActionResult<List<TopGuestDto>>> GetTopGuests(int limit = 5)
+        {
+            return Ok(await _reportService.GetTopGuests(limit));
+        }
     }
 }
