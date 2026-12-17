@@ -75,29 +75,26 @@ namespace SzallasFoglalas.Api.Services
                 throw new BusinessRuleException("Az időszak végének később kell lennie, mint a kezdetének.");
             }
 
-            var bookings = await _context.Bookings
+            // A havi összesítést az adatbázis számolja (GROUP BY).
+            var months = await _context.Bookings
                 .Where(b => b.Status != BookingStatus.Cancelled && b.CheckIn >= from && b.CheckIn < to)
-                .Select(b => new { b.CheckIn, b.TotalPrice })
+                .GroupBy(b => new { b.CheckIn.Year, b.CheckIn.Month })
+                .Select(g => new MonthlyRevenueDto
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    BookingCount = g.Count(),
+                    Revenue = g.Sum(b => b.TotalPrice)
+                })
                 .ToListAsync();
 
             return new RevenueDto
             {
                 From = from,
                 To = to,
-                BookingCount = bookings.Count,
-                TotalRevenue = bookings.Sum(b => b.TotalPrice),
-                Months = bookings
-                    .GroupBy(b => new { b.CheckIn.Year, b.CheckIn.Month })
-                    .OrderBy(g => g.Key.Year)
-                    .ThenBy(g => g.Key.Month)
-                    .Select(g => new MonthlyRevenueDto
-                    {
-                        Year = g.Key.Year,
-                        Month = g.Key.Month,
-                        BookingCount = g.Count(),
-                        Revenue = g.Sum(b => b.TotalPrice)
-                    })
-                    .ToList()
+                BookingCount = months.Sum(m => m.BookingCount),
+                TotalRevenue = months.Sum(m => m.Revenue),
+                Months = months.OrderBy(m => m.Year).ThenBy(m => m.Month).ToList()
             };
         }
 
