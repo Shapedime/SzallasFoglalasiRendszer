@@ -47,6 +47,30 @@ namespace SzallasFoglalas.Api.Controllers
             return Ok(await _bookingService.Update(id, dto));
         }
 
+        [HttpPost("{id:int}/confirm")]
+        public async Task<ActionResult<BookingDto>> Confirm(int id)
+        {
+            return Ok(await _bookingService.Confirm(id));
+        }
+
+        [HttpPost("{id:int}/checkin")]
+        public async Task<ActionResult<BookingDto>> CheckIn(int id)
+        {
+            return Ok(await _bookingService.CheckIn(id));
+        }
+
+        [HttpPost("{id:int}/checkout")]
+        public async Task<ActionResult<BookingDto>> CheckOut(int id)
+        {
+            return Ok(await _bookingService.CheckOut(id));
+        }
+
+        [HttpPost("{id:int}/cancel")]
+        public async Task<ActionResult<BookingDto>> Cancel(int id)
+        {
+            return Ok(await _bookingService.Cancel(id));
+        }
+
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

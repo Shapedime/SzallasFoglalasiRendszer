@@ -92,6 +92,11 @@ namespace SzallasFoglalas.Api.Services
         {
             var booking = await FindBooking(id);
 
+            if (IsClosed(booking))
+            {
+                throw new BusinessRuleException("Kijelentkezett vagy lemondott foglalás nem módosítható.");
+            }
+
             await Fill(booking, dto);
 
             await _context.SaveChangesAsync();
@@ -110,6 +115,63 @@ namespace SzallasFoglalas.Api.Services
 
             _context.Bookings.Remove(booking);
             await _context.SaveChangesAsync();
+        }
+
+        public Task<BookingDto> Confirm(int id)
+        {
+            return ChangeStatus(id, BookingStatus.Pending, BookingStatus.Confirmed,
+                "Csak függő foglalást lehet megerősíteni.");
+        }
+
+        public Task<BookingDto> CheckIn(int id)
+        {
+            return ChangeStatus(id, BookingStatus.Confirmed, BookingStatus.CheckedIn,
+                "Bejelentkezni csak megerősített foglalással lehet.");
+        }
+
+        public Task<BookingDto> CheckOut(int id)
+        {
+            return ChangeStatus(id, BookingStatus.CheckedIn, BookingStatus.CheckedOut,
+                "Kijelentkezni csak bejelentkezés után lehet.");
+        }
+
+        public async Task<BookingDto> Cancel(int id)
+        {
+            var booking = await FindBooking(id);
+
+            if (IsClosed(booking))
+            {
+                throw new BusinessRuleException("Lezárult foglalást nem lehet lemondani.");
+            }
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (today >= booking.CheckIn)
+            {
+                throw new BusinessRuleException("Lemondani csak az érkezés napja előtt lehet.");
+            }
+
+            booking.Status = BookingStatus.Cancelled;
+            await _context.SaveChangesAsync();
+            return await GetById(id);
+        }
+
+        private async Task<BookingDto> ChangeStatus(int id, BookingStatus from, BookingStatus to, string errorMessage)
+        {
+            var booking = await FindBooking(id);
+
+            if (booking.Status != from)
+            {
+                throw new BusinessRuleException(errorMessage);
+            }
+
+            booking.Status = to;
+            await _context.SaveChangesAsync();
+            return await GetById(id);
+        }
+
+        private static bool IsClosed(Booking booking)
+        {
+            return booking.Status == BookingStatus.CheckedOut || booking.Status == BookingStatus.Cancelled;
         }
 
         // Ellenőrzi az adatokat, beírja a foglalásba és kiszámolja az árat.
