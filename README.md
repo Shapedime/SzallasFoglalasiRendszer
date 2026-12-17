@@ -32,6 +32,14 @@ A `SzallasFoglalas.Api/SzallasFoglalas.Api.http` fájlban minden végponthoz van
 
 A fájlban lévő azonosítók friss adatbázisra vannak beállítva, ezért a kéréseket érdemes felülről lefelé, sorban futtatni.
 
+### Automata tesztek
+
+A `SzallasFoglalas.Tests` projekt xUnit tesztjei a szobákra és a foglalásra vonatkozó szabályokat ellenőrzik (ütköző foglalás, inaktív szoba, kapacitás, árszámítás, szabad szoba keresés, lapozás, törlés, foglaltság-kimutatás). Minden teszt saját, memóriában lévő SQLite adatbázist kap a kezdeti adatokkal.
+
+```
+dotnet test
+```
+
 ## Üzleti szabályok
 
 A szabályokat a szerver ellenőrzi. Szabálysértés esetén a kérés hibaüzenetet és megfelelő státuszkódot kap.
