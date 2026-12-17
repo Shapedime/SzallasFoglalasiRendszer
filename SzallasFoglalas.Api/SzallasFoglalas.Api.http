@@ -154,3 +154,265 @@ GET {{host}}/api/reports/occupancy?from=2027-01-01&to=2026-12-01
 
 ### Átlagos értékelés szobánként (200)
 GET {{host}}/api/reports/room-ratings
+
+### ===== Vendégek =====
+
+### Vendégek listája, 2. oldal (200)
+GET {{host}}/api/guests?page=2&pageSize=2
+
+### Egy vendég (200)
+GET {{host}}/api/guests/1
+
+### Nem létező vendég (404)
+GET {{host}}/api/guests/999
+
+### Új vendég (201) - ez a 6-os lesz
+POST {{host}}/api/guests
+Content-Type: application/json
+
+{
+  "name": "Kiss Márton",
+  "email": "kiss.marton@example.com",
+  "phone": "+36 30 555 5555"
+}
+
+### Már létező e-mail cím (409)
+POST {{host}}/api/guests
+Content-Type: application/json
+
+{
+  "name": "Kiss Márton",
+  "email": "kiss.marton@example.com",
+  "phone": "+36 30 555 5555"
+}
+
+### Hiányzó név, rossz e-mail (400)
+POST {{host}}/api/guests
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "rossz"
+}
+
+### Vendég módosítása (200)
+PUT {{host}}/api/guests/6
+Content-Type: application/json
+
+{
+  "name": "Kiss Márton",
+  "email": "kiss.marton@example.com",
+  "phone": "+36 30 666 6666"
+}
+
+### Vendég törlése, akinek van foglalása (409)
+DELETE {{host}}/api/guests/1
+
+### ===== Foglalások =====
+
+### Foglalások listája (200)
+GET {{host}}/api/bookings?page=1&pageSize=5
+
+### Szűrés időszakra, állapotra és vendégre (200)
+GET {{host}}/api/bookings?from=2026-12-01&to=2027-01-01&status=Confirmed&guestId=1
+
+### Túl nagy oldalméret (422)
+GET {{host}}/api/bookings?pageSize=100
+
+### Nem létező foglalás (404)
+GET {{host}}/api/bookings/999
+
+### Új foglalás (201) - ez a 11-es lesz
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 6,
+  "roomId": 4,
+  "checkIn": "2027-03-01",
+  "checkOut": "2027-03-04",
+  "guestCount": 2
+}
+
+### Ütköző időszak ugyanarra a szobára (409)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 4,
+  "checkIn": "2027-03-02",
+  "checkOut": "2027-03-05",
+  "guestCount": 2
+}
+
+### Inaktív szoba (422)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 6,
+  "checkIn": "2027-03-01",
+  "checkOut": "2027-03-04",
+  "guestCount": 2
+}
+
+### Túl sok vendég (422)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkIn": "2027-03-01",
+  "checkOut": "2027-03-04",
+  "guestCount": 3
+}
+
+### Távozás az érkezés előtt (422)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 4,
+  "checkIn": "2027-03-04",
+  "checkOut": "2027-03-01",
+  "guestCount": 2
+}
+
+### Foglalás módosítása, az ár újraszámolódik (200)
+PUT {{host}}/api/bookings/11
+Content-Type: application/json
+
+{
+  "guestId": 6,
+  "roomId": 4,
+  "checkIn": "2027-03-01",
+  "checkOut": "2027-03-03",
+  "guestCount": 2
+}
+
+### Lezárult foglalás módosítása (422)
+PUT {{host}}/api/bookings/1
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkIn": "2027-04-01",
+  "checkOut": "2027-04-03",
+  "guestCount": 1
+}
+
+### ===== Állapotváltások és lemondás =====
+
+### Bejelentkezés megerősítés nélkül (422)
+POST {{host}}/api/bookings/11/checkin
+
+### Megerősítés (200)
+POST {{host}}/api/bookings/11/confirm
+
+### Kijelentkezés bejelentkezés előtt (422)
+POST {{host}}/api/bookings/11/checkout
+
+### Bejelentkezés (200)
+POST {{host}}/api/bookings/11/checkin
+
+### Kijelentkezés (200)
+POST {{host}}/api/bookings/11/checkout
+
+### Lezárult foglalás lemondása (422)
+POST {{host}}/api/bookings/11/cancel
+
+### Lemondás az érkezés napja után (422)
+POST {{host}}/api/bookings/7/cancel
+
+### Még egy foglalás a lemondáshoz (201) - ez a 12-es lesz
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "guestId": 6,
+  "roomId": 5,
+  "checkIn": "2027-05-01",
+  "checkOut": "2027-05-03",
+  "guestCount": 2
+}
+
+### Lemondás (200)
+POST {{host}}/api/bookings/12/cancel
+
+### Értékelés nélküli foglalás törlése (204)
+DELETE {{host}}/api/bookings/12
+
+### Értékelt foglalás törlése (409)
+DELETE {{host}}/api/bookings/1
+
+### ===== Értékelések =====
+
+### Értékelés kijelentkezett foglalásra (201) - ez az 5-ös lesz
+POST {{host}}/api/reviews
+Content-Type: application/json
+
+{
+  "bookingId": 11,
+  "rating": 5,
+  "comment": "Minden rendben volt."
+}
+
+### Második értékelés ugyanarra a foglalásra (409)
+POST {{host}}/api/reviews
+Content-Type: application/json
+
+{
+  "bookingId": 11,
+  "rating": 5,
+  "comment": "Minden rendben volt."
+}
+
+### Még nem lezárult foglalás értékelése (422)
+POST {{host}}/api/reviews
+Content-Type: application/json
+
+{
+  "bookingId": 8,
+  "rating": 5,
+  "comment": "Minden rendben volt."
+}
+
+### Rossz pontszám (400)
+POST {{host}}/api/reviews
+Content-Type: application/json
+
+{
+  "bookingId": 4,
+  "rating": 6
+}
+
+### Értékelések listája (200)
+GET {{host}}/api/reviews
+
+### Egy szoba értékelései (200)
+GET {{host}}/api/reviews?roomId=1
+
+### Egy értékelés (200)
+GET {{host}}/api/reviews/1
+
+### Nem létező értékelés (404)
+GET {{host}}/api/reviews/999
+
+### ===== Bevétel és legtöbbet foglaló vendégek =====
+
+### Bevétel az időszakban (200)
+GET {{host}}/api/reports/revenue?from=2026-10-01&to=2027-01-01
+
+### Rossz időszak (422)
+GET {{host}}/api/reports/revenue?from=2027-01-01&to=2026-10-01
+
+### Legtöbbet foglaló vendégek (200)
+GET {{host}}/api/reports/top-guests?limit=3
+
+### Rossz limit (422)
+GET {{host}}/api/reports/top-guests?limit=0

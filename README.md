@@ -101,3 +101,52 @@ A 404-es, 409-es és 422-es hibák formája: `{ "status": 409, "message": "..." 
 |---|---|---|
 | GET | `/api/reports/occupancy?from=&to=` | foglaltság szobatípusonként az időszakban |
 | GET | `/api/reports/room-ratings` | átlagos értékelés szobánként |
+| GET | `/api/reports/revenue?from=&to=` | bevétel az időszakban, havi bontásban (az érkezés napja számít, lemondott foglalás nélkül) |
+| GET | `/api/reports/top-guests?limit=` | a legtöbbet foglaló vendégek (alapból 5) |
+
+**Vendégek** – `/api/guests`
+
+| Módszer | Útvonal | Leírás |
+|---|---|---|
+| GET | `/api/guests` | vendégek listája. Lapozás: `page`, `pageSize`. |
+| GET | `/api/guests/{id}` | egy vendég |
+| POST | `/api/guests` | új vendég |
+| PUT | `/api/guests/{id}` | vendég módosítása |
+| DELETE | `/api/guests/{id}` | vendég törlése |
+
+**Foglalások** – `/api/bookings`
+
+| Módszer | Útvonal | Leírás |
+|---|---|---|
+| GET | `/api/bookings` | foglalások listája. Szűrés: `from`, `to`, `status`, `guestId`. Lapozás: `page`, `pageSize`. |
+| GET | `/api/bookings/{id}` | egy foglalás |
+| POST | `/api/bookings` | új foglalás (függő állapotban, számolt árral) |
+| PUT | `/api/bookings/{id}` | foglalás módosítása (lezárult foglalás nem módosítható) |
+| DELETE | `/api/bookings/{id}` | foglalás törlése |
+| POST | `/api/bookings/{id}/confirm` | megerősítés |
+| POST | `/api/bookings/{id}/checkin` | bejelentkezés |
+| POST | `/api/bookings/{id}/checkout` | kijelentkezés |
+| POST | `/api/bookings/{id}/cancel` | lemondás |
+
+**Értékelések** – `/api/reviews`
+
+| Módszer | Útvonal | Leírás |
+|---|---|---|
+| GET | `/api/reviews` | értékelések listája. Szűrés: `roomId`. Lapozás: `page`, `pageSize`. |
+| GET | `/api/reviews/{id}` | egy értékelés |
+| POST | `/api/reviews` | új értékelés kijelentkezett foglalásra |
+
+## Törlési viselkedés
+
+Amihez más adat tartozik, azt nem lehet törölni, a válasz 409.
+
+| Mit törlünk | Mikor nem törölhető |
+|---|---|
+| szobatípus | tartozik hozzá szoba |
+| szoba | van hozzá foglalás (helyette inaktívra állítható) |
+| vendég | van foglalása |
+| foglalás | van hozzá értékelés |
+
+Értékelést törölni nem lehet, nincs hozzá végpont.
+
+**Indoklás:** a régi foglalásoknak és a kimutatásoknak (bevétel, foglaltság, átlagos értékelés, legtöbbet foglaló vendégek) meg kell maradniuk. Ha egy szülő törlésével a hozzá tartozó adatok is törlődnének, a múltbeli számok megváltoznának. Ezért az adatbázisban a kapcsolatok is `Restrict` törlésűek. Az értékelés nélküli foglalás törölhető (pl. tévesen rögzített foglalás); a rendes visszamondásra a lemondás való, ami megőrzi a foglalást.
