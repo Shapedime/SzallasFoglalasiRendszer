@@ -3,12 +3,12 @@
 Karesz viszi a szobákat, Keve a vendégeket és a foglalásokat.
 Az idő miatt a hátralévő munkát 3 nagyobb feltöltésben csináljuk. Határidő: péntek.
 
-| Feltöltés | Karesz | Keve |
-|---|---|---|
-| 1. Adatbázis (kész) | projekt, `RoomType`, `Room`, `DbContext`, első migráció | `Guest`, `Booking`, `Review` |
+| Feltöltés                    | Karesz                                                                                                                                          | Keve                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Adatbázis (kész)          | projekt, `RoomType`, `Room`, `DbContext`, első migráció                                                                                         | `Guest`, `Booking`, `Review`                                                                                                                                 |
 | 2. Végpontok és lekérdezések | szobatípusok és szobák végpontjai, szabad szobák keresése, szobalista lapozása, foglaltság és átlagos értékelés kimutatás, központi hibakezelés | kezdeti adatok, adatmodell-ábra, vendégek és foglalások végpontjai, árszámítás, foglalások szűrése, lapozás, bevétel és legtöbbet foglaló vendégek kimutatás |
-| 3. Szabályok | foglaláskor: ütköző foglalás, aktív szoba, kapacitás | állapotváltások, lemondás, értékelések végpontjai és szabályai |
-| 4. Lezárás | README (indítás, szabályok), `.http` fájl a szobákhoz és kimutatásokhoz | README (végpontok, törlés), `.http` fájl a többihez |
+| 3. Szabályok                 | foglaláskor: ütköző foglalás, aktív szoba, kapacitás                                                                                            | állapotváltások, lemondás, értékelések végpontjai és szabályai                                                                                               |
+| 4. Lezárás                   | README (indítás, szabályok), `.http` fájl a szobákhoz és kimutatásokhoz                                                                         | README (végpontok, törlés), `.http` fájl a többihez                                                                                                          |
 
 A 2. feltöltéstől párhuzamosan dolgozunk. A teszteket és az önértékelést közösen csináljuk.
 
