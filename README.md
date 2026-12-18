@@ -2,7 +2,7 @@
 
 Egy kis panzió foglalási rendszerének REST API-ja. ASP.NET Core Web API (.NET 10), Entity Framework Core (Code First) és SQLite.
 
-Készítette: Karesz és Keve.
+Készítette: Szabó Károly és Kocsis Keve.
 
 - Adatmodell-ábra: [ADATMODELL.md](ADATMODELL.md)
 - Munkamegosztás: [FELOSZTAS.md](FELOSZTAS.md)
