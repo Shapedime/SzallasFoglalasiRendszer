@@ -15,7 +15,7 @@ namespace SzallasFoglalas.Api.Services
             _context = context;
         }
 
-        public async Task<PagedResult<ReviewDto>> GetAll(int? roomId, int page, int pageSize)
+        public async Task<PagedResult<ReviewDto>> GetAll(int? roomId, string? sortBy, bool desc, int page, int pageSize)
         {
             Paging.Check(page, pageSize);
 
@@ -26,11 +26,24 @@ namespace SzallasFoglalas.Api.Services
                 query = query.Where(r => r.Booking!.RoomId == roomId);
             }
 
+            switch (sortBy?.ToLower())
+            {
+                case null:
+                    query = query.OrderByDescending(r => r.CreatedOn).ThenByDescending(r => r.Id);
+                    break;
+                case "created":
+                    query = desc ? query.OrderByDescending(r => r.CreatedOn).ThenBy(r => r.Id) : query.OrderBy(r => r.CreatedOn).ThenBy(r => r.Id);
+                    break;
+                case "rating":
+                    query = desc ? query.OrderByDescending(r => r.Rating).ThenBy(r => r.Id) : query.OrderBy(r => r.Rating).ThenBy(r => r.Id);
+                    break;
+                default:
+                    throw new BusinessRuleException("Rendezni csak created vagy rating szerint lehet.");
+            }
+
             int totalCount = await query.CountAsync();
 
             var items = await ToDto(query
-                    .OrderByDescending(r => r.CreatedOn)
-                    .ThenByDescending(r => r.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize))
                 .ToListAsync();

@@ -34,6 +34,13 @@ app.UseMiddleware<ErrorHandlingMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // A Swagger felület a főcímen (http://localhost:5083) jelenik meg.
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Szállásfoglalási rendszer");
+        options.RoutePrefix = string.Empty;
+    });
 }
 
 app.MapControllers();

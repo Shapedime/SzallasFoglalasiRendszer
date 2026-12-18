@@ -15,15 +15,31 @@ namespace SzallasFoglalas.Api.Services
             _context = context;
         }
 
-        public async Task<PagedResult<GuestDto>> GetAll(int page, int pageSize)
+        public async Task<PagedResult<GuestDto>> GetAll(string? sortBy, bool desc, int page, int pageSize)
         {
             Paging.Check(page, pageSize);
 
-            int totalCount = await _context.Guests.CountAsync();
+            var query = _context.Guests.AsQueryable();
 
-            var guests = await _context.Guests
-                .OrderBy(g => g.Name)
-                .ThenBy(g => g.Id)
+            switch (sortBy?.ToLower())
+            {
+                case null:
+                case "name":
+                    query = desc ? query.OrderByDescending(g => g.Name).ThenBy(g => g.Id) : query.OrderBy(g => g.Name).ThenBy(g => g.Id);
+                    break;
+                case "email":
+                    query = desc ? query.OrderByDescending(g => g.Email) : query.OrderBy(g => g.Email);
+                    break;
+                case "registered":
+                    query = desc ? query.OrderByDescending(g => g.RegisteredAt).ThenBy(g => g.Id) : query.OrderBy(g => g.RegisteredAt).ThenBy(g => g.Id);
+                    break;
+                default:
+                    throw new BusinessRuleException("Rendezni csak name, email vagy registered szerint lehet.");
+            }
+
+            int totalCount = await query.CountAsync();
+
+            var guests = await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

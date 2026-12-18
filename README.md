@@ -21,7 +21,7 @@ Kell hozzá a .NET 10 SDK.
    ```
    dotnet run --project SzallasFoglalas.Api
    ```
-3. Az API a `http://localhost:5083` címen fut. Az OpenAPI leírás: `http://localhost:5083/openapi/v1.json`
+3. Az API a `http://localhost:5083` címen fut. Ezt böngészőben megnyitva a Swagger felület jelenik meg, ahol minden végpont kipróbálható. Az OpenAPI leírás: `http://localhost:5083/openapi/v1.json`
 
 Induláskor az alkalmazás magától létrehozza az adatbázist (`SzallasFoglalas.Api/szallas.db`) a migrációkkal, és ha üres, feltölti a kezdeti adatokkal: 3 szobatípus, 8 szoba, 5 vendég, 10 foglalás különböző állapotokkal, 4 értékelés.
 
@@ -117,7 +117,7 @@ A 404-es, 409-es és 422-es hibák formája: `{ "status": 409, "message": "..." 
 
 | Módszer | Útvonal | Leírás |
 |---|---|---|
-| GET | `/api/guests` | vendégek listája. Lapozás: `page`, `pageSize`. |
+| GET | `/api/guests` | vendégek listája. Rendezés: `sortBy` (`name`, `email`, `registered`) és `desc`. Lapozás: `page`, `pageSize`. |
 | GET | `/api/guests/{id}` | egy vendég |
 | POST | `/api/guests` | új vendég |
 | PUT | `/api/guests/{id}` | vendég módosítása |
@@ -127,7 +127,7 @@ A 404-es, 409-es és 422-es hibák formája: `{ "status": 409, "message": "..." 
 
 | Módszer | Útvonal | Leírás |
 |---|---|---|
-| GET | `/api/bookings` | foglalások listája. Szűrés: `from`, `to`, `status`, `guestId`. Lapozás: `page`, `pageSize`. |
+| GET | `/api/bookings` | foglalások listája. Szűrés: `from`, `to`, `status`, `guestId`. Rendezés: `sortBy` (`checkin`, `price`, `created`) és `desc`. Lapozás: `page`, `pageSize`. |
 | GET | `/api/bookings/{id}` | egy foglalás |
 | POST | `/api/bookings` | új foglalás (függő állapotban, számolt árral) |
 | PUT | `/api/bookings/{id}` | foglalás módosítása (lezárult foglalás nem módosítható) |
@@ -141,7 +141,7 @@ A 404-es, 409-es és 422-es hibák formája: `{ "status": 409, "message": "..." 
 
 | Módszer | Útvonal | Leírás |
 |---|---|---|
-| GET | `/api/reviews` | értékelések listája. Szűrés: `roomId`. Lapozás: `page`, `pageSize`. |
+| GET | `/api/reviews` | értékelések listája (alapból a legújabb elöl). Szűrés: `roomId`. Rendezés: `sortBy` (`created`, `rating`) és `desc`. Lapozás: `page`, `pageSize`. |
 | GET | `/api/reviews/{id}` | egy értékelés |
 | POST | `/api/reviews` | új értékelés kijelentkezett foglalásra |
 

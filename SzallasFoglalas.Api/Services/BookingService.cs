@@ -16,7 +16,7 @@ namespace SzallasFoglalas.Api.Services
         }
 
         public async Task<PagedResult<BookingDto>> GetAll(DateOnly? from, DateOnly? to, BookingStatus? status,
-            int? guestId, int page, int pageSize)
+            int? guestId, string? sortBy, bool desc, int page, int pageSize)
         {
             Paging.Check(page, pageSize);
 
@@ -45,11 +45,25 @@ namespace SzallasFoglalas.Api.Services
                 query = query.Where(b => b.GuestId == guestId);
             }
 
+            switch (sortBy?.ToLower())
+            {
+                case null:
+                case "checkin":
+                    query = desc ? query.OrderByDescending(b => b.CheckIn).ThenBy(b => b.Id) : query.OrderBy(b => b.CheckIn).ThenBy(b => b.Id);
+                    break;
+                case "price":
+                    query = desc ? query.OrderByDescending(b => b.TotalPrice).ThenBy(b => b.Id) : query.OrderBy(b => b.TotalPrice).ThenBy(b => b.Id);
+                    break;
+                case "created":
+                    query = desc ? query.OrderByDescending(b => b.CreatedAt).ThenBy(b => b.Id) : query.OrderBy(b => b.CreatedAt).ThenBy(b => b.Id);
+                    break;
+                default:
+                    throw new BusinessRuleException("Rendezni csak checkin, price vagy created szerint lehet.");
+            }
+
             int totalCount = await query.CountAsync();
 
             var items = await ToDto(query
-                    .OrderBy(b => b.CheckIn)
-                    .ThenBy(b => b.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize))
                 .ToListAsync();

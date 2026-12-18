@@ -16,9 +16,13 @@ namespace SzallasFoglalas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<PagedResult<GuestDto>>> GetAll(int page = 1, int pageSize = 10)
+        public async Task<ActionResult<PagedResult<GuestDto>>> GetAll(
+            string? sortBy,
+            bool desc = false,
+            int page = 1,
+            int pageSize = 10)
         {
-            return Ok(await _guestService.GetAll(page, pageSize));
+            return Ok(await _guestService.GetAll(sortBy, desc, page, pageSize));
         }
 
         [HttpGet("{id:int}")]

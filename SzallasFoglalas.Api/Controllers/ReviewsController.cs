@@ -16,9 +16,14 @@ namespace SzallasFoglalas.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<PagedResult<ReviewDto>>> GetAll(int? roomId, int page = 1, int pageSize = 10)
+        public async Task<ActionResult<PagedResult<ReviewDto>>> GetAll(
+            int? roomId,
+            string? sortBy,
+            bool desc = false,
+            int page = 1,
+            int pageSize = 10)
         {
-            return Ok(await _reviewService.GetAll(roomId, page, pageSize));
+            return Ok(await _reviewService.GetAll(roomId, sortBy, desc, page, pageSize));
         }
 
         [HttpGet("{id:int}")]

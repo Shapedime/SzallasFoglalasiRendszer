@@ -22,10 +22,12 @@ namespace SzallasFoglalas.Api.Controllers
             DateOnly? to,
             BookingStatus? status,
             int? guestId,
+            string? sortBy,
+            bool desc = false,
             int page = 1,
             int pageSize = 10)
         {
-            return Ok(await _bookingService.GetAll(from, to, status, guestId, page, pageSize));
+            return Ok(await _bookingService.GetAll(from, to, status, guestId, sortBy, desc, page, pageSize));
         }
 
         [HttpGet("{id:int}")]

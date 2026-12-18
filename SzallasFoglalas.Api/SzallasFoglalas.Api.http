@@ -166,6 +166,12 @@ GET {{host}}/api/guests/1
 ### Nem létező vendég (404)
 GET {{host}}/api/guests/999
 
+### Vendégek regisztráció szerint, a legújabb elöl (200)
+GET {{host}}/api/guests?sortBy=registered&desc=true
+
+### Rossz rendezési mező a vendégeknél (422)
+GET {{host}}/api/guests?sortBy=szin
+
 ### Új vendég (201) - ez a 6-os lesz
 POST {{host}}/api/guests
 Content-Type: application/json
@@ -218,6 +224,12 @@ GET {{host}}/api/bookings?from=2026-12-01&to=2027-01-01&status=Confirmed&guestId
 
 ### Túl nagy oldalméret (422)
 GET {{host}}/api/bookings?pageSize=100
+
+### Foglalások ár szerint csökkenőleg (200)
+GET {{host}}/api/bookings?sortBy=price&desc=true
+
+### Rossz rendezési mező a foglalásoknál (422)
+GET {{host}}/api/bookings?sortBy=szin
 
 ### Nem létező foglalás (404)
 GET {{host}}/api/bookings/999
@@ -393,6 +405,12 @@ Content-Type: application/json
 
 ### Értékelések listája (200)
 GET {{host}}/api/reviews
+
+### Értékelések pontszám szerint csökkenőleg (200)
+GET {{host}}/api/reviews?sortBy=rating&desc=true
+
+### Rossz rendezési mező az értékeléseknél (422)
+GET {{host}}/api/reviews?sortBy=szin
 
 ### Egy szoba értékelései (200)
 GET {{host}}/api/reviews?roomId=1
